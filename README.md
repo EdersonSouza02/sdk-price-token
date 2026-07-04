@@ -19,6 +19,7 @@ seria mais barato — **antes** de você enviar a chamada de verdade.
 - [Instalação](#instalação)
 - [Uso](#uso)
   - [Como Spring Boot Starter (recomendado)](#como-spring-boot-starter-recomendado)
+  - [Escolhendo o provedor automaticamente (guardrails)](#escolhendo-o-provedor-automaticamente-guardrails)
   - [Uso standalone (sem Spring)](#uso-standalone-sem-spring)
 - [Configuração](#configuração)
 - [Mantendo os preços atualizados](#mantendo-os-preços-atualizados)
@@ -124,15 +125,19 @@ decimais, precisão suficiente para valores de fração de centavo por token.
 
 ## Instalação
 
-> O artefato ainda não está publicado em um repositório remoto. Para
-> usá-lo em outro projeto durante o desenvolvimento, publique localmente:
-> ```bash
-> ./gradlew publishToMavenLocal
-> ```
-> e adicione `mavenLocal()` aos `repositories` do projeto consumidor.
+> Versão atual (`0.1.0-SNAPSHOT`) publicada no repositório de snapshots do
+> Maven Central (Sonatype Central Portal). SNAPSHOT = build de piloto, pode
+> mudar sem aviso; ainda não há release estável (`0.1.0`) — veja [Roadmap](#roadmap).
+> Repositórios de snapshot não aparecem no buscador do Maven Central nem em
+> `mavenCentral()` sozinho — é preciso declarar a URL abaixo explicitamente.
 
 **Gradle (Kotlin DSL)**
 ```kotlin
+repositories {
+    mavenCentral()
+    maven { url = uri("https://central.sonatype.com/repository/maven-snapshots/") }
+}
+
 dependencies {
     implementation("io.github.edersonsouza02:price-token-sdk:0.1.0-SNAPSHOT")
 }
@@ -140,6 +145,11 @@ dependencies {
 
 **Gradle (Groovy DSL)**
 ```groovy
+repositories {
+    mavenCentral()
+    maven { url = 'https://central.sonatype.com/repository/maven-snapshots/' }
+}
+
 dependencies {
     implementation 'io.github.edersonsouza02:price-token-sdk:0.1.0-SNAPSHOT'
 }
@@ -147,12 +157,27 @@ dependencies {
 
 **Maven**
 ```xml
+<repositories>
+    <repository>
+        <id>central-portal-snapshots</id>
+        <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+        <releases><enabled>false</enabled></releases>
+        <snapshots><enabled>true</enabled></snapshots>
+    </repository>
+</repositories>
+
 <dependency>
     <groupId>io.github.edersonsouza02</groupId>
     <artifactId>price-token-sdk</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
+
+Alternativa para desenvolvimento local, sem depender do repositório remoto:
+```bash
+./gradlew publishToMavenLocal
+```
+e adicione `mavenLocal()` aos `repositories` do projeto consumidor.
 
 ## Uso
 
@@ -192,6 +217,32 @@ Exemplo de resposta (simplificado):
   }
 }
 ```
+
+### Escolhendo o provedor automaticamente (guardrails)
+
+Além de `compare()` (que devolve a comparação completa), o SDK tem métodos
+prontos para as duas decisões mais comuns antes de chamar uma IA de verdade —
+**sem precisar escrever esse filtro/comparação na sua aplicação**:
+
+```java
+// Só entre os provedores permitidos (allowlist de compliance/qualidade)
+Optional<CostEstimate> cheapest = priceCalculator.cheapestAmong(
+        prompt, Set.of("anthropic", "openai"));
+
+// Qualquer provedor, mas só se couber num teto de orçamento
+Optional<CostEstimate> withinBudget = priceCalculator.cheapestWithinBudget(
+        prompt, new BigDecimal("0.01"));
+
+// Os dois filtros combinados
+Optional<CostEstimate> pick = priceCalculator.cheapestWithinBudget(
+                prompt, Set.of("anthropic", "openai"), new BigDecimal("0.01"))
+        .orElseThrow(() -> new IllegalStateException("Nenhum provedor permitido cabe no orçamento"));
+```
+
+Todos retornam `Optional.empty()` (em vez de lançar exceção) quando não há
+candidato válido — nenhum provedor da allowlist está no catálogo, ou nem o
+mais barato cabe no orçamento — para você decidir o que fazer (bloquear,
+logar, cair para um fallback, etc.) sem `try/catch`.
 
 ### Uso standalone (sem Spring)
 
@@ -348,4 +399,5 @@ Pré-requisito: JDK 25 (o wrapper do Gradle cuida do resto).
 - [ ] Execução real do prompt no provedor mais barato (não só cálculo)
 - [ ] Métrica de latência histórica por provedor, combinada em um score
 - [ ] Sincronização opcional de preços via API externa (com cache/fallback local)
-- [ ] Publicação oficial no Maven Central
+- [x] Publicação como SNAPSHOT no Maven Central (piloto)
+- [ ] Release estável (`0.1.0`, sem `-SNAPSHOT`) no Maven Central
