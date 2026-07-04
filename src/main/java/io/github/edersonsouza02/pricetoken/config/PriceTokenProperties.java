@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.config;
+package io.github.edersonsouza02.pricetoken.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

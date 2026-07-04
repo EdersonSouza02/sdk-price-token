@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.tokenizer;
+package io.github.edersonsouza02.pricetoken.tokenizer;
 
 /**
  * Estima a quantidade de tokens de um texto. Não há tokenizador universal:

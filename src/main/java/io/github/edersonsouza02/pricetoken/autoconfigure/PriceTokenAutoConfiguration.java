@@ -1,12 +1,12 @@
-package io.github.edersonsouza.pricetoken.autoconfigure;
+package io.github.edersonsouza02.pricetoken.autoconfigure;
 
-import io.github.edersonsouza.pricetoken.PriceCalculator;
-import io.github.edersonsouza.pricetoken.catalog.PriceCatalog;
-import io.github.edersonsouza.pricetoken.catalog.PriceCatalogLoader;
-import io.github.edersonsouza.pricetoken.config.PriceTokenProperties;
-import io.github.edersonsouza.pricetoken.model.ScenarioConfig;
-import io.github.edersonsouza.pricetoken.tokenizer.SimpleTokenCounter;
-import io.github.edersonsouza.pricetoken.tokenizer.TokenCounter;
+import io.github.edersonsouza02.pricetoken.PriceCalculator;
+import io.github.edersonsouza02.pricetoken.catalog.PriceCatalog;
+import io.github.edersonsouza02.pricetoken.catalog.PriceCatalogLoader;
+import io.github.edersonsouza02.pricetoken.config.PriceTokenProperties;
+import io.github.edersonsouza02.pricetoken.model.ScenarioConfig;
+import io.github.edersonsouza02.pricetoken.tokenizer.SimpleTokenCounter;
+import io.github.edersonsouza02.pricetoken.tokenizer.TokenCounter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

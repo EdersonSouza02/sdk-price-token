@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.tokenizer;
+package io.github.edersonsouza02.pricetoken.tokenizer;
 
 /**
  * Aproximação genérica de contagem de tokens, sem dependência de nenhum

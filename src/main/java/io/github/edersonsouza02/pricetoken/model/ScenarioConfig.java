@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.model;
+package io.github.edersonsouza02.pricetoken.model;
 
 /**
  * Define como os cenários de saída padrão são gerados a partir dos tokens de

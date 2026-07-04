@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.catalog;
+package io.github.edersonsouza02.pricetoken.catalog;
 
 /**
  * Lançada quando o catálogo de preços não pode ser lido ou interpretado

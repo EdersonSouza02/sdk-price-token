@@ -4,7 +4,7 @@ plugins {
     id 'signing'
 }
 
-group = 'io.github.edersonsouza'
+group = 'io.github.edersonsouza02'
 version = '0.1.0-SNAPSHOT'
 
 ext.springBootVersion = '3.5.4'
@@ -67,7 +67,7 @@ publishing {
             pom {
                 name = 'Price Token SDK'
                 description = 'SDK Java/Spring Boot para estimar tokens e comparar custos entre provedores de IA (Claude, GPT, Gemini, etc.) antes de enviar um prompt.'
-                url = 'https://github.com/edersonsouza/sdk-price-token'
+                url = 'https://github.com/EdersonSouza02/sdk-price-token'
 
                 licenses {
                     license {
@@ -78,16 +78,16 @@ publishing {
 
                 developers {
                     developer {
-                        id = 'edersonsouza'
+                        id = 'edersonsouza02'
                         name = 'Ederson Souza'
                         email = 'edersonfreitas2012@hotmail.com'
                     }
                 }
 
                 scm {
-                    connection = 'scm:git:https://github.com/edersonsouza/sdk-price-token.git'
-                    developerConnection = 'scm:git:ssh://git@github.com/edersonsouza/sdk-price-token.git'
-                    url = 'https://github.com/edersonsouza/sdk-price-token'
+                    connection = 'scm:git:https://github.com/EdersonSouza02/sdk-price-token.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/EdersonSouza02/sdk-price-token.git'
+                    url = 'https://github.com/EdersonSouza02/sdk-price-token'
                 }
             }
         }

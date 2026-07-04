@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.model;
+package io.github.edersonsouza02.pricetoken.model;
 
 /**
  * Um cenário de tamanho de resposta (ex.: pessimista, realista, verboso),

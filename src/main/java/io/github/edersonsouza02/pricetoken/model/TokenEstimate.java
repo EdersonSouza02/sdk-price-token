@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.model;
+package io.github.edersonsouza02.pricetoken.model;
 
 /**
  * Estimativa de tokens de entrada de um prompt, calculada por aproximação

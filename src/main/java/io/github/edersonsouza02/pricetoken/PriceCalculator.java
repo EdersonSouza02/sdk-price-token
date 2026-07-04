@@ -1,13 +1,13 @@
-package io.github.edersonsouza.pricetoken;
+package io.github.edersonsouza02.pricetoken;
 
-import io.github.edersonsouza.pricetoken.catalog.PriceCatalog;
-import io.github.edersonsouza.pricetoken.model.ComparisonResult;
-import io.github.edersonsouza.pricetoken.model.CostEstimate;
-import io.github.edersonsouza.pricetoken.model.ModelPrice;
-import io.github.edersonsouza.pricetoken.model.OutputScenario;
-import io.github.edersonsouza.pricetoken.model.ScenarioConfig;
-import io.github.edersonsouza.pricetoken.model.TokenEstimate;
-import io.github.edersonsouza.pricetoken.tokenizer.TokenCounter;
+import io.github.edersonsouza02.pricetoken.catalog.PriceCatalog;
+import io.github.edersonsouza02.pricetoken.model.ComparisonResult;
+import io.github.edersonsouza02.pricetoken.model.CostEstimate;
+import io.github.edersonsouza02.pricetoken.model.ModelPrice;
+import io.github.edersonsouza02.pricetoken.model.OutputScenario;
+import io.github.edersonsouza02.pricetoken.model.ScenarioConfig;
+import io.github.edersonsouza02.pricetoken.model.TokenEstimate;
+import io.github.edersonsouza02.pricetoken.tokenizer.TokenCounter;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

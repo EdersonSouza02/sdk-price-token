@@ -1,10 +1,10 @@
-package io.github.edersonsouza.pricetoken;
+package io.github.edersonsouza02.pricetoken;
 
-import io.github.edersonsouza.pricetoken.catalog.PriceCatalog;
-import io.github.edersonsouza.pricetoken.catalog.PriceCatalogLoader;
-import io.github.edersonsouza.pricetoken.model.ComparisonResult;
-import io.github.edersonsouza.pricetoken.model.CostEstimate;
-import io.github.edersonsouza.pricetoken.tokenizer.SimpleTokenCounter;
+import io.github.edersonsouza02.pricetoken.catalog.PriceCatalog;
+import io.github.edersonsouza02.pricetoken.catalog.PriceCatalogLoader;
+import io.github.edersonsouza02.pricetoken.model.ComparisonResult;
+import io.github.edersonsouza02.pricetoken.model.CostEstimate;
+import io.github.edersonsouza02.pricetoken.tokenizer.SimpleTokenCounter;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 

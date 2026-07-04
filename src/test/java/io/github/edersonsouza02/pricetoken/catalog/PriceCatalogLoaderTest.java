@@ -1,6 +1,6 @@
-package io.github.edersonsouza.pricetoken.catalog;
+package io.github.edersonsouza02.pricetoken.catalog;
 
-import io.github.edersonsouza.pricetoken.model.ModelPrice;
+import io.github.edersonsouza02.pricetoken.model.ModelPrice;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 

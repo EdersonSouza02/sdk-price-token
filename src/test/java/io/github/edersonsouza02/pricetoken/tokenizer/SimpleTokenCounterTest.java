@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.tokenizer;
+package io.github.edersonsouza02.pricetoken.tokenizer;
 
 import org.junit.jupiter.api.Test;
 

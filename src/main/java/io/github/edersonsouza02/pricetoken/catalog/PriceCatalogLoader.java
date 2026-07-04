@@ -1,9 +1,9 @@
-package io.github.edersonsouza.pricetoken.catalog;
+package io.github.edersonsouza02.pricetoken.catalog;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import io.github.edersonsouza.pricetoken.model.ModelPrice;
-import io.github.edersonsouza.pricetoken.model.PriceCatalogDocument;
+import io.github.edersonsouza02.pricetoken.model.ModelPrice;
+import io.github.edersonsouza02.pricetoken.model.PriceCatalogDocument;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 

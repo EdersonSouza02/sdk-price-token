@@ -1,4 +1,4 @@
-package io.github.edersonsouza.pricetoken.model;
+package io.github.edersonsouza02.pricetoken.model;
 
 import java.util.List;
 import java.util.Map;

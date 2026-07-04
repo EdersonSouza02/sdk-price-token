@@ -62,7 +62,7 @@ Não existe tokenizador universal — Claude, GPT e Gemini tokenizam texto de
 formas diferentes. Implementar o tokenizador exato de cada provedor
 significaria embutir (ou baixar) bibliotecas pesadas e específicas de cada um.
 
-Para o MVP, o SDK usa uma **aproximação genérica** ([`SimpleTokenCounter`](src/main/java/io/github/edersonsouza/pricetoken/tokenizer/SimpleTokenCounter.java)):
+Para o MVP, o SDK usa uma **aproximação genérica** ([`SimpleTokenCounter`](src/main/java/io/github/edersonsouza02/pricetoken/tokenizer/SimpleTokenCounter.java)):
 
 ```
 tokens = max( ceil(caracteres / 4), ceil(palavras * 1.3) )
@@ -75,7 +75,7 @@ Combinando as duas, o erro fica na faixa de **20–30%** frente ao tokenizador
 real — impreciso para faturamento exato, mas suficiente para comparar ordens
 de grandeza de custo entre provedores, que é o objetivo deste SDK.
 
-A contagem é abstraída pela interface [`TokenCounter`](src/main/java/io/github/edersonsouza/pricetoken/tokenizer/TokenCounter.java),
+A contagem é abstraída pela interface [`TokenCounter`](src/main/java/io/github/edersonsouza02/pricetoken/tokenizer/TokenCounter.java),
 o que permite plugar um tokenizador oficial de cada provedor futuramente (ou
 já hoje, no seu próprio projeto) sem alterar o restante do SDK — basta
 registrar seu próprio bean `TokenCounter` (veja [Configuração](#configuração)).
@@ -134,21 +134,21 @@ decimais, precisão suficiente para valores de fração de centavo por token.
 **Gradle (Kotlin DSL)**
 ```kotlin
 dependencies {
-    implementation("io.github.edersonsouza:price-token-sdk:0.1.0-SNAPSHOT")
+    implementation("io.github.edersonsouza02:price-token-sdk:0.1.0-SNAPSHOT")
 }
 ```
 
 **Gradle (Groovy DSL)**
 ```groovy
 dependencies {
-    implementation 'io.github.edersonsouza:price-token-sdk:0.1.0-SNAPSHOT'
+    implementation 'io.github.edersonsouza02:price-token-sdk:0.1.0-SNAPSHOT'
 }
 ```
 
 **Maven**
 ```xml
 <dependency>
-    <groupId>io.github.edersonsouza</groupId>
+    <groupId>io.github.edersonsouza02</groupId>
     <artifactId>price-token-sdk</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
@@ -278,7 +278,7 @@ embutido no SDK como fallback. Os valores lá são **ilustrativos** e podem esta
 ## Arquitetura do projeto
 
 ```
-io.github.edersonsouza.pricetoken
+io.github.edersonsouza02.pricetoken
 ├── PriceCalculator          serviço principal (facade do SDK)
 ├── model/                   records imutáveis (ModelPrice, CostEstimate,
 │                            ComparisonResult, OutputScenario, ScenarioConfig...)
