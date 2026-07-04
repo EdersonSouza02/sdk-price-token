@@ -11,6 +11,8 @@ import org.springframework.core.io.DefaultResourceLoader;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -88,5 +90,46 @@ class PriceCalculatorTest {
 
         assertThat(pessimistic).isLessThan(realistic);
         assertThat(realistic).isLessThan(verbose);
+    }
+
+    @Test
+    void cheapestAmongRestringeAosProvedoresPermitidos() {
+        Optional<CostEstimate> result = calculator.cheapestAmong("prompt", Set.of("fake-provider"));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().model()).isEqualTo("fake-cheap");
+    }
+
+    @Test
+    void cheapestAmongRetornaVazioSeProvedorPermitidoNaoEstaNoCatalogo() {
+        Optional<CostEstimate> result = calculator.cheapestAmong("prompt", Set.of("provedor-inexistente"));
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cheapestWithinBudgetRetornaOMaisBaratoSeCouberNoOrcamento() {
+        Optional<CostEstimate> result = calculator.cheapestWithinBudget("prompt", new BigDecimal("1"));
+
+        assertThat(result).isPresent();
+        assertThat(result.get().model()).isEqualTo("fake-cheap");
+    }
+
+    @Test
+    void cheapestWithinBudgetRetornaVazioSeNemOMaisBaratoCouber() {
+        Optional<CostEstimate> result = calculator.cheapestWithinBudget("prompt", new BigDecimal("0.0000001"));
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void cheapestWithinBudgetComAllowlistCombinaOsDoisFiltros() {
+        Optional<CostEstimate> dentroDoOrcamento = calculator.cheapestWithinBudget(
+                "prompt", Set.of("fake-provider"), new BigDecimal("1"));
+        Optional<CostEstimate> forceOrcamentoEstourado = calculator.cheapestWithinBudget(
+                "prompt", Set.of("fake-provider"), new BigDecimal("0.0000001"));
+
+        assertThat(dentroDoOrcamento).isPresent();
+        assertThat(forceOrcamentoEstourado).isEmpty();
     }
 }

@@ -15,6 +15,8 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * Serviço principal do SDK: estima tokens de um prompt e compara o custo de
@@ -75,6 +77,41 @@ public class PriceCalculator {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Modelo não encontrado no catálogo: " + provider + "/" + model));
         return calculateCost(price, inputTokens, new OutputScenario("custom", outputTokens));
+    }
+
+    /**
+     * Modelo mais barato do catálogo, restrito a um conjunto de provedores
+     * permitidos (ex.: allowlist de compliance/qualidade), no cenário
+     * primário configurado. Vazio se nenhum provedor permitido estiver no catálogo.
+     */
+    public Optional<CostEstimate> cheapestAmong(String prompt, Set<String> allowedProviders) {
+        ComparisonResult result = compare(prompt);
+        List<CostEstimate> ranked = result.byScenario().get(result.primaryScenario());
+        return ranked.stream()
+                .filter(estimate -> allowedProviders.contains(estimate.provider()))
+                .findFirst();
+    }
+
+    /**
+     * Modelo mais barato do catálogo (qualquer provedor) no cenário primário
+     * configurado, desde que o custo total não ultrapasse {@code maxTotalCost}.
+     * Vazio se nem o mais barato couber no orçamento.
+     */
+    public Optional<CostEstimate> cheapestWithinBudget(String prompt, BigDecimal maxTotalCost) {
+        ComparisonResult result = compare(prompt);
+        CostEstimate cheapest = result.cheapestOverall();
+        return cheapest.totalCost().compareTo(maxTotalCost) <= 0 ? Optional.of(cheapest) : Optional.empty();
+    }
+
+    /**
+     * Combina {@link #cheapestAmong(String, Set)} e um teto de orçamento:
+     * modelo mais barato dentre os provedores permitidos, desde que caiba em
+     * {@code maxTotalCost}. Vazio se nenhum provedor permitido estiver no
+     * catálogo, ou se nem o mais barato deles couber no orçamento.
+     */
+    public Optional<CostEstimate> cheapestWithinBudget(String prompt, Set<String> allowedProviders, BigDecimal maxTotalCost) {
+        return cheapestAmong(prompt, allowedProviders)
+                .filter(estimate -> estimate.totalCost().compareTo(maxTotalCost) <= 0);
     }
 
     private ComparisonResult compare(long inputTokens, List<OutputScenario> scenarios) {
