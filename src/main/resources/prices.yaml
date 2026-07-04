@@ -1,0 +1,41 @@
+# Catálogo de preços usado pelo Price Token SDK.
+#
+# IMPORTANTE: estes valores são ILUSTRATIVOS e ficam desatualizados rapidamente,
+# pois cada provedor muda preços com frequência. Antes de usar em produção,
+# confira os valores oficiais e sobrescreva este arquivo (veja o README,
+# seção "Mantendo os preços atualizados").
+#
+# Preços em USD por 1.000 (1k) tokens.
+version: "1.0"
+lastUpdated: "2026-07-04"
+
+providers:
+  - name: anthropic
+    models:
+      - name: claude-opus-4-1
+        inputPricePer1k: 0.015
+        outputPricePer1k: 0.075
+      - name: claude-sonnet-4-5
+        inputPricePer1k: 0.003
+        outputPricePer1k: 0.015
+      - name: claude-haiku-4-5
+        inputPricePer1k: 0.001
+        outputPricePer1k: 0.005
+
+  - name: openai
+    models:
+      - name: gpt-4o
+        inputPricePer1k: 0.005
+        outputPricePer1k: 0.015
+      - name: gpt-4o-mini
+        inputPricePer1k: 0.00015
+        outputPricePer1k: 0.0006
+
+  - name: google
+    models:
+      - name: gemini-1.5-pro
+        inputPricePer1k: 0.00125
+        outputPricePer1k: 0.005
+      - name: gemini-1.5-flash
+        inputPricePer1k: 0.000075
+        outputPricePer1k: 0.0003
