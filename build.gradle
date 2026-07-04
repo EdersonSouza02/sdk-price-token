@@ -1,0 +1,118 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'signing'
+}
+
+group = 'io.github.edersonsouza'
+version = '0.1.0-SNAPSHOT'
+
+ext.springBootVersion = '3.5.4'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withJavadocJar()
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Usa o BOM do Spring Boot apenas para alinhar versões (Jackson, JUnit, etc).
+// O SDK não depende de spring-boot-starter nem de servidor embarcado: é uma
+// biblioteca de auto-configuração, consumida por apps Spring Boot já existentes.
+// Import via platform() nativo do Gradle (em vez do plugin io.spring.dependency-management)
+// porque este último não escreve versões resolvidas no Gradle Module Metadata,
+// o que quebra a validação do 'generateMetadataFileForMavenJavaPublication'.
+dependencies {
+    api platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    annotationProcessor platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+
+    api 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml'
+
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    annotationProcessor 'org.springframework.boot:spring-boot-autoconfigure-processor'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    // Javadoc do JDK 25 é rígido com HTML/lint; relaxamos para não travar o build
+    // por avisos de documentação, mantendo o javadoc jar exigido pelo Maven Central.
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = 'Price Token SDK'
+                description = 'SDK Java/Spring Boot para estimar tokens e comparar custos entre provedores de IA (Claude, GPT, Gemini, etc.) antes de enviar um prompt.'
+                url = 'https://github.com/edersonsouza/sdk-price-token'
+
+                licenses {
+                    license {
+                        name = 'Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
+                    }
+                }
+
+                developers {
+                    developer {
+                        id = 'edersonsouza'
+                        name = 'Ederson Souza'
+                        email = 'edersonfreitas2012@hotmail.com'
+                    }
+                }
+
+                scm {
+                    connection = 'scm:git:https://github.com/edersonsouza/sdk-price-token.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/edersonsouza/sdk-price-token.git'
+                    url = 'https://github.com/edersonsouza/sdk-price-token'
+                }
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            name = 'sonatype'
+            url = version.endsWith('SNAPSHOT')
+                    ? 'https://s01.oss.sonatype.org/content/repositories/snapshots/'
+                    : 'https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/'
+            credentials {
+                username = findProperty('sonatypeUsername') ?: System.getenv('SONATYPE_USERNAME')
+                password = findProperty('sonatypePassword') ?: System.getenv('SONATYPE_PASSWORD')
+            }
+        }
+    }
+}
+
+signing {
+    setRequired { gradle.taskGraph.hasTask('publish') }
+    def signingKey = findProperty('signingKey') ?: System.getenv('SIGNING_KEY')
+    def signingPassword = findProperty('signingPassword') ?: System.getenv('SIGNING_PASSWORD')
+    if (signingKey) {
+        useInMemoryPgpKeys(signingKey, signingPassword)
+    }
+    sign publishing.publications.mavenJava
+}
