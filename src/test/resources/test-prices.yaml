@@ -1,0 +1,12 @@
+version: "1.0"
+lastUpdated: "2026-07-04"
+
+providers:
+  - name: fake-provider
+    models:
+      - name: fake-cheap
+        inputPricePer1k: 0.001
+        outputPricePer1k: 0.002
+      - name: fake-expensive
+        inputPricePer1k: 0.01
+        outputPricePer1k: 0.02
