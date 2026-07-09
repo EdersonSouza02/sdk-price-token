@@ -5,8 +5,12 @@ import io.github.edersonsouza02.pricetoken.model.ComparisonResult;
 import io.github.edersonsouza02.pricetoken.model.CostEstimate;
 import io.github.edersonsouza02.pricetoken.model.ModelPrice;
 import io.github.edersonsouza02.pricetoken.model.OutputScenario;
+import io.github.edersonsouza02.pricetoken.model.PromptCostAnalysis;
+import io.github.edersonsouza02.pricetoken.model.PromptSuggestion;
 import io.github.edersonsouza02.pricetoken.model.ScenarioConfig;
 import io.github.edersonsouza02.pricetoken.model.TokenEstimate;
+import io.github.edersonsouza02.pricetoken.optimizer.HeuristicPromptOptimizer;
+import io.github.edersonsouza02.pricetoken.optimizer.PromptOptimizer;
 import io.github.edersonsouza02.pricetoken.tokenizer.TokenCounter;
 
 import java.math.BigDecimal;
@@ -32,15 +36,22 @@ public class PriceCalculator {
     private final PriceCatalog catalog;
     private final TokenCounter tokenCounter;
     private final ScenarioConfig scenarioConfig;
+    private final PromptOptimizer promptOptimizer;
 
     public PriceCalculator(PriceCatalog catalog, TokenCounter tokenCounter) {
         this(catalog, tokenCounter, ScenarioConfig.defaults());
     }
 
     public PriceCalculator(PriceCatalog catalog, TokenCounter tokenCounter, ScenarioConfig scenarioConfig) {
+        this(catalog, tokenCounter, scenarioConfig, new HeuristicPromptOptimizer());
+    }
+
+    public PriceCalculator(PriceCatalog catalog, TokenCounter tokenCounter, ScenarioConfig scenarioConfig,
+                           PromptOptimizer promptOptimizer) {
         this.catalog = catalog;
         this.tokenCounter = tokenCounter;
         this.scenarioConfig = scenarioConfig;
+        this.promptOptimizer = promptOptimizer;
     }
 
     /**
@@ -66,6 +77,41 @@ public class PriceCalculator {
     public ComparisonResult compare(String prompt, List<OutputScenario> scenarios) {
         long inputTokens = tokenCounter.countTokens(prompt);
         return compare(inputTokens, scenarios);
+    }
+
+    /**
+     * Sugere uma versão mais enxuta do prompt — mesma instrução, menos tokens
+     * (e, portanto, mais barata). A reescrita é <b>determinística e offline</b>
+     * (nenhuma chamada a IA): remove gentilezas/enchimento e encurta construções
+     * verbosas. Se nada puder ser cortado com segurança, devolve o próprio
+     * prompt sem economia (veja {@link PromptSuggestion#hasSavings()}).
+     */
+    public PromptSuggestion suggestCheaperPrompt(String prompt) {
+        return promptOptimizer.suggest(prompt, tokenCounter);
+    }
+
+    /**
+     * Faz as duas coisas de uma vez: compara o custo do prompt entre os modelos
+     * do catálogo <b>e</b> sugere um prompt equivalente mais barato, já com a
+     * comparação de custo da versão sugerida e quanto se economiza no modelo
+     * mais barato.
+     *
+     * <p>É o ponto de entrada recomendado quando você quer, na mesma resposta,
+     * mostrar ao usuário "quanto custa" e "como custar menos".
+     */
+    public PromptCostAnalysis analyze(String prompt) {
+        ComparisonResult original = compare(prompt);
+        PromptSuggestion suggestion = promptOptimizer.suggest(prompt, tokenCounter);
+
+        if (!suggestion.hasSavings()) {
+            return new PromptCostAnalysis(original, suggestion, original, BigDecimal.ZERO);
+        }
+
+        ComparisonResult optimized = compare(suggestion.suggestedPrompt());
+        BigDecimal saved = original.cheapestOverall().totalCost()
+                .subtract(optimized.cheapestOverall().totalCost())
+                .max(BigDecimal.ZERO);
+        return new PromptCostAnalysis(original, suggestion, optimized, saved);
     }
 
     /**

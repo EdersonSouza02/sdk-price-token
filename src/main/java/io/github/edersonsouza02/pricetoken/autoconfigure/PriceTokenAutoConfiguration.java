@@ -5,6 +5,8 @@ import io.github.edersonsouza02.pricetoken.catalog.PriceCatalog;
 import io.github.edersonsouza02.pricetoken.catalog.PriceCatalogLoader;
 import io.github.edersonsouza02.pricetoken.config.PriceTokenProperties;
 import io.github.edersonsouza02.pricetoken.model.ScenarioConfig;
+import io.github.edersonsouza02.pricetoken.optimizer.HeuristicPromptOptimizer;
+import io.github.edersonsouza02.pricetoken.optimizer.PromptOptimizer;
 import io.github.edersonsouza02.pricetoken.tokenizer.SimpleTokenCounter;
 import io.github.edersonsouza02.pricetoken.tokenizer.TokenCounter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -46,7 +48,14 @@ public class PriceTokenAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public PriceCalculator priceCalculator(PriceCatalog catalog, TokenCounter tokenCounter, PriceTokenProperties properties) {
+    public PromptOptimizer promptOptimizer() {
+        return new HeuristicPromptOptimizer();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public PriceCalculator priceCalculator(PriceCatalog catalog, TokenCounter tokenCounter,
+                                           PromptOptimizer promptOptimizer, PriceTokenProperties properties) {
         PriceTokenProperties.Scenario scenario = properties.scenario();
         ScenarioConfig scenarioConfig = new ScenarioConfig(
                 scenario.pessimisticMultiplier(),
@@ -54,6 +63,6 @@ public class PriceTokenAutoConfiguration {
                 scenario.verboseMultiplier(),
                 scenario.primaryScenario()
         );
-        return new PriceCalculator(catalog, tokenCounter, scenarioConfig);
+        return new PriceCalculator(catalog, tokenCounter, scenarioConfig, promptOptimizer);
     }
 }
