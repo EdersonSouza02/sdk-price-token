@@ -5,6 +5,9 @@ import io.github.edersonsouza02.pricetoken.catalog.PriceCatalogLoader;
 import io.github.edersonsouza02.pricetoken.model.ComparisonResult;
 import io.github.edersonsouza02.pricetoken.model.CostEstimate;
 import io.github.edersonsouza02.pricetoken.model.OutputScenario;
+import io.github.edersonsouza02.pricetoken.model.PromptCostAnalysis;
+import io.github.edersonsouza02.pricetoken.model.PromptSuggestion;
+import io.github.edersonsouza02.pricetoken.tokenizer.SimpleTokenCounter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -21,11 +24,12 @@ class PriceCalculatorTest {
 
     private static final long FIXED_INPUT_TOKENS = 1000;
 
+    private PriceCatalog catalog;
     private PriceCalculator calculator;
 
     @BeforeEach
     void setUp() {
-        PriceCatalog catalog = new PriceCatalog(
+        catalog = new PriceCatalog(
                 new PriceCatalogLoader(new DefaultResourceLoader()).load("classpath:test-prices.yaml")
         );
         calculator = new PriceCalculator(catalog, text -> FIXED_INPUT_TOKENS);
@@ -131,5 +135,44 @@ class PriceCalculatorTest {
 
         assertThat(dentroDoOrcamento).isPresent();
         assertThat(forceOrcamentoEstourado).isEmpty();
+    }
+
+    @Test
+    void analyzeComparaCustoESugerePromptMaisBarato() {
+        // usa o contador real para que a sugestão realmente economize tokens
+        PriceCalculator real = new PriceCalculator(catalog, new SimpleTokenCounter());
+
+        PromptCostAnalysis analysis = real.analyze(
+                "Por favor, gentilmente faça uma análise deste código e encontre bugs. Obrigado!");
+
+        assertThat(analysis.hasSavings()).isTrue();
+        PromptSuggestion suggestion = analysis.suggestion();
+        assertThat(suggestion.suggestedTokens()).isLessThan(suggestion.originalTokens());
+        // custo do prompt sugerido < custo do prompt original no modelo mais barato
+        assertThat(analysis.optimized().cheapestOverall().totalCost())
+                .isLessThan(analysis.original().cheapestOverall().totalCost());
+        assertThat(analysis.costSavedOnCheapest()).isPositive();
+    }
+
+    @Test
+    void analyzeSemEconomiaReaproveitaAComparacaoOriginal() {
+        PriceCalculator real = new PriceCalculator(catalog, new SimpleTokenCounter());
+
+        PromptCostAnalysis analysis = real.analyze("Liste os três maiores rios do Brasil.");
+
+        assertThat(analysis.hasSavings()).isFalse();
+        assertThat(analysis.optimized()).isSameAs(analysis.original());
+        assertThat(analysis.costSavedOnCheapest()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void suggestCheaperPromptExpoeOOtimizadorDiretamente() {
+        PriceCalculator real = new PriceCalculator(catalog, new SimpleTokenCounter());
+
+        PromptSuggestion suggestion = real.suggestCheaperPrompt(
+                "Por favor, resuma este texto para mim. Obrigado!");
+
+        assertThat(suggestion.suggestedPrompt()).doesNotContainIgnoringCase("por favor");
+        assertThat(suggestion.appliedRules()).isNotEmpty();
     }
 }
