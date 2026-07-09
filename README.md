@@ -1,11 +1,13 @@
 # Price Token SDK
 
 SDK Java para **Spring Boot** que estima o custo de enviar um prompt para
-diferentes provedores de IA (Claude, GPT, Gemini, etc.) e diz qual deles
-seria mais barato — **antes** de você enviar a chamada de verdade.
+diferentes provedores de IA (Claude, GPT, Gemini, etc.), diz qual deles seria
+mais barato e ainda **sugere um prompt equivalente que gasta menos tokens** —
+tudo **antes** de você enviar a chamada de verdade.
 
-> **Escopo atual (MVP):** o SDK só **calcula e compara custos**. Ele não faz
-> nenhuma chamada às APIs das IAs. Ver [Roadmap](#roadmap).
+> **Escopo atual (MVP):** o SDK só **calcula/compara custos** e sugere prompts
+> mais enxutos por heurística. Ele não faz nenhuma chamada às APIs das IAs.
+> Ver [Roadmap](#roadmap).
 
 ---
 
@@ -19,6 +21,7 @@ seria mais barato — **antes** de você enviar a chamada de verdade.
 - [Instalação](#instalação)
 - [Uso](#uso)
   - [Como Spring Boot Starter (recomendado)](#como-spring-boot-starter-recomendado)
+  - [Sugerindo um prompt mais barato](#sugerindo-um-prompt-mais-barato)
   - [Escolhendo o provedor automaticamente (guardrails)](#escolhendo-o-provedor-automaticamente-guardrails)
   - [Uso standalone (sem Spring)](#uso-standalone-sem-spring)
 - [Configuração](#configuração)
@@ -125,7 +128,7 @@ decimais, precisão suficiente para valores de fração de centavo por token.
 
 ## Instalação
 
-> Versão atual (`0.1.0-SNAPSHOT`) publicada no repositório de snapshots do
+> Versão atual (`0.2.0-SNAPSHOT`) publicada no repositório de snapshots do
 > Maven Central (Sonatype Central Portal). SNAPSHOT = build de piloto, pode
 > mudar sem aviso; ainda não há release estável (`0.1.0`) — veja [Roadmap](#roadmap).
 > Repositórios de snapshot não aparecem no buscador do Maven Central nem em
@@ -139,7 +142,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.edersonsouza02:price-token-sdk:0.1.0-SNAPSHOT")
+    implementation("io.github.edersonsouza02:price-token-sdk:0.2.0-SNAPSHOT")
 }
 ```
 
@@ -151,7 +154,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.edersonsouza02:price-token-sdk:0.1.0-SNAPSHOT'
+    implementation 'io.github.edersonsouza02:price-token-sdk:0.2.0-SNAPSHOT'
 }
 ```
 
@@ -169,15 +172,9 @@ dependencies {
 <dependency>
     <groupId>io.github.edersonsouza02</groupId>
     <artifactId>price-token-sdk</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.2.0-SNAPSHOT</version>
 </dependency>
 ```
-
-Alternativa para desenvolvimento local, sem depender do repositório remoto:
-```bash
-./gradlew publishToMavenLocal
-```
-e adicione `mavenLocal()` aos `repositories` do projeto consumidor.
 
 ## Uso
 
@@ -217,6 +214,50 @@ Exemplo de resposta (simplificado):
   }
 }
 ```
+
+### Sugerindo um prompt mais barato
+
+Além de dizer *qual provedor* é mais barato, o SDK também sugere *como escrever
+o prompt* para gastar menos tokens — mesma instrução, menos desperdício. Use
+`analyze()` para receber, de uma vez, a comparação de custo **e** a sugestão:
+
+```java
+PromptCostAnalysis analysis = priceCalculator.analyze(
+        "Por favor, gentilmente faça uma análise deste código e encontre bugs. Obrigado!");
+
+analysis.suggestion().suggestedPrompt();   // "analise deste código e encontre bugs."
+analysis.suggestion().tokensSaved();        // quantos tokens a menos
+analysis.suggestion().appliedRules();       // o que foi cortado (para mostrar ao usuário)
+analysis.costSavedOnCheapest();             // quanto se economiza no modelo mais barato
+analysis.hasSavings();                       // false se não deu pra encurtar
+```
+
+Se você só quer a sugestão (sem a comparação de custo), use
+`priceCalculator.suggestCheaperPrompt(prompt)`, que devolve o mesmo
+`PromptSuggestion`.
+
+**Como a reescrita funciona — e por que é offline.** Fiel ao escopo do SDK
+(nunca chamar uma IA), o otimizador padrão
+([`HeuristicPromptOptimizer`](src/main/java/io/github/edersonsouza02/pricetoken/optimizer/HeuristicPromptOptimizer.java))
+é **determinístico**: aplica regras conservadoras de reescrita que reduzem
+tokens sem mudar a intenção —
+
+- remove gentilezas/enchimento ("por favor", "gentilmente", "obrigado", "please");
+- remove molduras de pedido ("eu gostaria que você", "você poderia");
+- encurta conectores verbosos ("com o objetivo de" → "para");
+- troca perífrases por verbos diretos ("faça uma análise do" → "analise o");
+- normaliza espaços e pontuação sobrando.
+
+Ele **não** reescreve o prompt de forma "inteligente" (isso exigiria uma IA);
+o objetivo é eliminar o desperdício óbvio de tokens que quase todo prompt tem.
+A sugestão **nunca** fica maior que o original — se nenhuma regra se aplicar,
+`hasSavings()` é `false` e o prompt volta intacto.
+
+Assim como o `TokenCounter`, o otimizador é uma interface
+([`PromptOptimizer`](src/main/java/io/github/edersonsouza02/pricetoken/optimizer/PromptOptimizer.java))
+plugável: registre seu próprio bean `PromptOptimizer` (por exemplo, um que
+chame um modelo barato para reescrever o prompt) para substituir a heurística
+padrão — veja [Configuração](#configuração).
 
 ### Escolhendo o provedor automaticamente (guardrails)
 
@@ -340,6 +381,9 @@ io.github.edersonsouza02.pricetoken
 ├── tokenizer/                contagem de tokens
 │   ├── TokenCounter          (interface, para plugar outras implementações)
 │   └── SimpleTokenCounter    (aproximação padrão)
+├── optimizer/                sugestão de prompt mais barato
+│   ├── PromptOptimizer       (interface, plugável)
+│   └── HeuristicPromptOptimizer  (regras determinísticas offline)
 ├── config/
 │   └── PriceTokenProperties  (@ConfigurationProperties)
 └── autoconfigure/
@@ -347,8 +391,8 @@ io.github.edersonsouza02.pricetoken
 ```
 
 Apenas o pacote `autoconfigure` (e `config`, por causa de `@ConfigurationProperties`)
-depende de Spring. `PriceCalculator`, `catalog` e `tokenizer` são Java puro e
-podem ser reutilizados fora de um contexto Spring.
+depende de Spring. `PriceCalculator`, `catalog`, `tokenizer` e `optimizer` são
+Java puro e podem ser reutilizados fora de um contexto Spring.
 
 ## Decisões de design e limitações conhecidas
 
@@ -396,6 +440,8 @@ Pré-requisito: JDK 25 (o wrapper do Gradle cuida do resto).
 ## Roadmap
 
 - [ ] Tokenizadores precisos por provedor (plugáveis via `TokenCounter`)
+- [x] Sugestão de prompt mais barato (heurística offline, plugável via `PromptOptimizer`)
+- [ ] Otimizador de prompt baseado em IA (reescrita mais agressiva, opt-in)
 - [ ] Execução real do prompt no provedor mais barato (não só cálculo)
 - [ ] Métrica de latência histórica por provedor, combinada em um score
 - [ ] Sincronização opcional de preços via API externa (com cache/fallback local)
